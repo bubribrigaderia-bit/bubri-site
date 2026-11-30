@@ -5,7 +5,8 @@ import { getSiteSettings } from "@/lib/data/settings";
 import { formatPhoneForDisplay } from "@/lib/whatsapp";
 import { NATAL_DESCRIPTION, OCCASION_DESCRIPTIONS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import {
-  NATAL_PERSONALIZATION_DEADLINE,
+  NATAL_ORDER_DEADLINE,
+  NATAL_PERSONALIZATION_NOTE,
   NATAL_PRODUCTS,
   NATAL_SPECIAL_CONDITION_QTY,
   NATAL_YEAR,
@@ -56,7 +57,8 @@ export async function GET() {
     `> ${NATAL_DESCRIPTION}`,
     "",
     `- Página: ${SITE_URL}/natal-corporativo`,
-    `- Prazo para pedidos personalizados: até ${NATAL_PERSONALIZATION_DEADLINE}/${NATAL_YEAR}`,
+    `- Pedidos de Natal até ${NATAL_ORDER_DEADLINE}/${NATAL_YEAR}`,
+    `- ${NATAL_PERSONALIZATION_NOTE}`,
     `- Condição especial a partir de ${NATAL_SPECIAL_CONDITION_QTY} unidades`,
     ""
   );
