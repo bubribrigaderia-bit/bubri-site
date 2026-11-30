@@ -8,7 +8,6 @@ import {
   NATAL_DELIVERY_TEXT,
   NATAL_PAYMENT_TEXT,
   NATAL_ORDER_DEADLINE,
-  NATAL_PERSONALIZATION_NOTE,
   NATAL_PRODUCTION_TEXT,
   NATAL_REASONS,
   NATAL_STEPS,
@@ -88,7 +87,7 @@ export default async function NatalCorporativoPage() {
             </div>
             <p className="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-[#f3dfb4]">
               <span aria-hidden="true">✦</span>
-              Pedidos de Natal até {NATAL_ORDER_DEADLINE} · personalização conforme o produto
+              Pedidos de Natal até {NATAL_ORDER_DEADLINE}
             </p>
           </div>
           <img
@@ -175,7 +174,7 @@ export default async function NatalCorporativoPage() {
                 <strong className="text-ink">
                   Pedidos de Natal até {NATAL_ORDER_DEADLINE}.
                 </strong>{" "}
-                {NATAL_PERSONALIZATION_NOTE} Produção: {NATAL_PRODUCTION_TEXT.charAt(0).toLowerCase() + NATAL_PRODUCTION_TEXT.slice(1)}
+                Produção: {NATAL_PRODUCTION_TEXT.charAt(0).toLowerCase() + NATAL_PRODUCTION_TEXT.slice(1)}
               </p>
             </div>
             <div>

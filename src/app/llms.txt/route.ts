@@ -6,7 +6,6 @@ import { formatPhoneForDisplay } from "@/lib/whatsapp";
 import { NATAL_DESCRIPTION, OCCASION_DESCRIPTIONS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import {
   NATAL_ORDER_DEADLINE,
-  NATAL_PERSONALIZATION_NOTE,
   NATAL_PRODUCTS,
   NATAL_SPECIAL_CONDITION_QTY,
   NATAL_YEAR,
@@ -58,7 +57,6 @@ export async function GET() {
     "",
     `- Página: ${SITE_URL}/natal-corporativo`,
     `- Pedidos de Natal até ${NATAL_ORDER_DEADLINE}/${NATAL_YEAR}`,
-    `- ${NATAL_PERSONALIZATION_NOTE}`,
     `- Condição especial a partir de ${NATAL_SPECIAL_CONDITION_QTY} unidades`,
     ""
   );
