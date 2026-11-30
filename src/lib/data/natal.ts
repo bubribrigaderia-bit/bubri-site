@@ -23,7 +23,8 @@ export type NatalProduct = {
 };
 
 export const NATAL_YEAR = 2026;
-export const NATAL_PERSONALIZATION_DEADLINE = "10/11";
+/** Último dia para fazer pedidos de Natal. */
+export const NATAL_ORDER_DEADLINE = "20/12";
 export const NATAL_SPECIAL_CONDITION_QTY = 20;
 
 // Foto do topo da página. As fotos (capa e produtos) podem ser trocadas no
