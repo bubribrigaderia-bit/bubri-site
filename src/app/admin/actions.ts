@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { NATAL_COVER_ID, NATAL_PRODUCTS } from "@/lib/data/natal";
+import { NATAL_CONSUMER_COVER_ID, NATAL_COVER_ID, NATAL_PRODUCTS } from "@/lib/data/natal";
 import { notifyIndexNow } from "@/lib/indexNow";
 
 const CATEGORY_VALUES = ["presentes", "casamentos_eventos", "corporativo", "degustacao"] as const;
@@ -358,7 +358,7 @@ export async function updateSiteSettings(input: unknown): Promise<ActionResult> 
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-const NATAL_PHOTO_IDS = [NATAL_COVER_ID, ...NATAL_PRODUCTS.map((p) => p.id)];
+const NATAL_PHOTO_IDS = [NATAL_COVER_ID, NATAL_CONSUMER_COVER_ID, ...NATAL_PRODUCTS.map((p) => p.id)];
 
 const natalPhotoSchema = z.object({
   product_id: z.string().refine((id) => NATAL_PHOTO_IDS.includes(id), "Produto de Natal inválido"),
@@ -384,6 +384,7 @@ export async function setNatalPhoto(input: unknown): Promise<ActionResult> {
   if (error) return { success: false, error: error.message };
 
   publishChange("/natal-corporativo");
+  publishChange("/natal");
   return { success: true };
 }
 
@@ -416,6 +417,7 @@ export async function addNatalGalleryPhoto(input: unknown): Promise<ActionResult
   if (error) return { success: false, error: error.message };
 
   publishChange("/natal-corporativo");
+  publishChange("/natal");
   return { success: true };
 }
 
@@ -430,6 +432,7 @@ export async function deleteNatalGalleryPhoto(id: string): Promise<ActionResult>
   if (error) return { success: false, error: error.message };
 
   publishChange("/natal-corporativo");
+  publishChange("/natal");
   return { success: true };
 }
 
@@ -450,6 +453,7 @@ export async function reorderNatalGallery(ids: unknown): Promise<ActionResult> {
   }
 
   publishChange("/natal-corporativo");
+  publishChange("/natal");
   return { success: true };
 }
 

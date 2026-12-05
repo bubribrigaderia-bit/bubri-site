@@ -1,5 +1,5 @@
 import type { FaqItem, Product, SiteSettings } from "@/types/database";
-import { NATAL_PRODUCTS, NATAL_YEAR } from "@/lib/data/natal";
+import { NATAL_YEAR, natalDescription, natalProductsFor, type NatalAudience } from "@/lib/data/natal";
 
 // Fonte única da URL pública e dos textos de busca. Usados pelos metadados,
 // sitemap/robots, llms.txt e pelos dados estruturados (JSON-LD) que buscadores
@@ -113,14 +113,21 @@ export function catalogJsonLd(name: string, path: string, products: Product[]) {
 export const NATAL_DESCRIPTION =
   "Presentes de Natal corporativos com a logo da sua empresa: chocotone, bombons e kits artesanais para clientes e equipes. Nota fiscal e entrega em SP e Brasil.";
 
-export function natalCatalogJsonLd(photos: Record<string, string> = {}) {
+export const NATAL_CONSUMER_DESCRIPTION =
+  "Presentes e sobremesas de Natal artesanais em São Paulo: chocotone recheado, bombons, kits para a ceia, lembrancinhas e tortas. Entrega em SP, retirada e até 12x.";
+
+export function natalCatalogJsonLd(
+  photos: Record<string, string> = {},
+  audience: NatalAudience = "empresa"
+) {
+  const isCompany = audience === "empresa";
   return {
     "@context": "https://schema.org",
     "@type": "OfferCatalog",
-    name: `Natal Corporativo ${NATAL_YEAR} — Bubri Confeitaria`,
-    url: `${SITE_URL}/natal-corporativo`,
+    name: `${isCompany ? "Natal Corporativo" : "Natal"} ${NATAL_YEAR} — Bubri Confeitaria`,
+    url: `${SITE_URL}/${isCompany ? "natal-corporativo" : "natal"}`,
     seller: { "@id": `${SITE_URL}/#bubri` },
-    itemListElement: NATAL_PRODUCTS.flatMap((p) =>
+    itemListElement: natalProductsFor(audience).flatMap((p) =>
       p.variants.map((v) => ({
         "@type": "Offer",
         price: v.price,
@@ -129,7 +136,7 @@ export function natalCatalogJsonLd(photos: Record<string, string> = {}) {
         itemOffered: {
           "@type": "Product",
           name: v.label,
-          description: p.description,
+          description: natalDescription(p, audience),
           image: photos[p.id] ?? `${SITE_URL}${p.photo}`,
           brand: { "@type": "Brand", name: SITE_NAME },
         },

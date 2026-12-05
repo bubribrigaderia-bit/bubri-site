@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import {
   NATAL_COVER_ID,
   NATAL_COVER_PHOTO,
+  NATAL_CONSUMER_COVER_ID,
+  NATAL_CONSUMER_COVER_PHOTO,
   NATAL_GROUPS,
   NATAL_PRODUCTS,
 } from "@/lib/data/natal";
@@ -167,13 +169,20 @@ export function NatalPhotosManager({
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">Foto do topo</h2>
+        <h2 className="font-semibold">Fotos do topo</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <PhotoSlot
             id={NATAL_COVER_ID}
-            label="Capa"
+            label="Capa — Natal Corporativo"
             original={NATAL_COVER_PHOTO}
             current={photos[NATAL_COVER_ID]}
+            aspectOptions={COVER_ASPECTS}
+          />
+          <PhotoSlot
+            id={NATAL_CONSUMER_COVER_ID}
+            label="Capa — Natal (cliente final)"
+            original={NATAL_CONSUMER_COVER_PHOTO}
+            current={photos[NATAL_CONSUMER_COVER_ID]}
             aspectOptions={COVER_ASPECTS}
           />
         </div>

@@ -4,10 +4,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { OCCASIONS } from "@/types/database";
+import { NATAL_YEAR } from "@/lib/data/natal";
 
 const OCCASION_LINKS = [
   ...OCCASIONS.map((o) => ({ href: `/${o.path}`, label: o.menuLabel })),
   { href: "/cardapio", label: "Ver catálogo completo" },
+];
+
+// Os dois catálogos de Natal ficam lado a lado, para ninguém se sentir de fora.
+const NATAL_LINKS = [
+  { href: "/natal", label: "Para você e sua família" },
+  { href: "/natal-corporativo", label: "Para empresas" },
 ];
 
 const WAVE_PATH =
@@ -23,6 +30,7 @@ export function Nav({ whatsappHref }: { whatsappHref: string }) {
     }`;
 
   const occasionsActive = OCCASIONS.some((o) => pathname === `/${o.path}`);
+  const natalActive = NATAL_LINKS.some((l) => pathname === l.href);
 
   return (
     <header>
@@ -79,16 +87,31 @@ export function Nav({ whatsappHref }: { whatsappHref: string }) {
               </div>
             </div>
 
-            <Link
-              href="/natal-corporativo"
-              className={`font-display text-lg px-5 py-2 rounded-full border-2 border-wine transition-colors ${
-                pathname === "/natal-corporativo"
-                  ? "bg-wine text-white"
-                  : "text-wine hover:bg-wine hover:text-white dark:text-[#f3dfb4]"
-              }`}
-            >
-              Natal Corporativo
-            </Link>
+            <div className="relative group">
+              <Link
+                href="/natal"
+                className={`inline-block font-display text-lg px-5 py-2 rounded-full border-2 border-wine transition-colors ${
+                  natalActive
+                    ? "bg-wine text-white"
+                    : "text-wine hover:bg-wine hover:text-white dark:text-[#f3dfb4]"
+                }`}
+              >
+                Natal {NATAL_YEAR} ▾
+              </Link>
+              <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity">
+                <div className="bg-paper border-2 border-wine rounded-2xl shadow-lg py-2 min-w-[230px] flex flex-col">
+                  {NATAL_LINKS.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="px-4 py-2.5 font-display text-base text-ink hover:bg-accent-soft hover:text-accent-ink hover:font-bold transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
             <Link href="/nossa-historia" className={linkClass(pathname === "/nossa-historia")}>
               Nossa História
             </Link>
@@ -146,13 +169,19 @@ export function Nav({ whatsappHref }: { whatsappHref: string }) {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/natal-corporativo"
-              onClick={() => setOpen(false)}
-              className="py-2.5 mt-1 font-display text-lg text-wine dark:text-[#f3dfb4]"
-            >
-              ✦ Natal Corporativo
-            </Link>
+            <p className="pt-2 text-xs font-semibold uppercase tracking-wider text-wine dark:text-[#f3dfb4]">
+              ✦ Natal {NATAL_YEAR}
+            </p>
+            {NATAL_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="py-2 pl-3 font-display text-base text-wine dark:text-[#f3dfb4]"
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link
               href="/nossa-historia"
               onClick={() => setOpen(false)}
