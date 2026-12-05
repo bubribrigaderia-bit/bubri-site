@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getSiteSettings } from "@/lib/data/settings";
 import { getCorporateClients } from "@/lib/data/occasions";
 import { getNatalGallery, getNatalPhotos } from "@/lib/data/natalPhotos";
@@ -198,6 +199,26 @@ export default async function NatalCorporativoPage() {
           <ClientLogosCarousel clients={clients} />
         </Reveal>
       )}
+
+      {/* Para você */}
+      <Reveal className="mx-auto max-w-5xl px-6 w-full">
+        <Link
+          href="/natal"
+          className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border-2 border-gold bg-paper-raised p-6 hover:shadow-lg transition-shadow"
+        >
+          <span className="flex flex-col gap-1">
+            <span className="text-xs font-semibold tracking-[0.2em] uppercase text-accent-ink">
+              Vai presentear a família ou os amigos?
+            </span>
+            <span className="font-display text-xl text-ink">
+              Veja o Natal para você: os mesmos presentes, lembrancinhas e sobremesas para a ceia.
+            </span>
+          </span>
+          <span className="shrink-0 font-semibold text-accent-ink group-hover:translate-x-1 transition-transform">
+            Ver Natal para você →
+          </span>
+        </Link>
+      </Reveal>
 
       {/* Contato */}
       <Reveal className="mx-auto max-w-5xl px-6 w-full">

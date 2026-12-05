@@ -3,10 +3,12 @@
 import { useMemo, useRef, useState } from "react";
 import {
   NATAL_GROUPS,
-  NATAL_PRODUCTS,
   NATAL_SPECIAL_CONDITION_QTY,
   formatBRL,
   lowestPrice,
+  natalDescription,
+  natalProductsFor,
+  type NatalAudience,
   type NatalProduct,
 } from "@/lib/data/natal";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
@@ -21,12 +23,19 @@ type OrderLine = {
   qty: number;
 };
 
-type DeliveryOption = "sp" | "outro_estado" | "a_combinar";
+type DeliveryOption = "sp" | "outro_estado" | "a_combinar" | "retirada";
 
 const DELIVERY_LABELS: Record<DeliveryOption, string> = {
   sp: "São Paulo (capital e região)",
   outro_estado: "Outro estado (envio pelos Correios)",
   a_combinar: "Vários endereços / a combinar",
+  retirada: "Retirada na fábrica (Capão Redondo)",
+};
+
+/** Opções de entrega de cada página: o cliente final não tem envio pelos Correios. */
+const DELIVERY_OPTIONS: Record<NatalAudience, DeliveryOption[]> = {
+  empresa: ["sp", "outro_estado", "a_combinar"],
+  cliente: ["sp", "retirada"],
 };
 
 function lineKey(productId: string, label: string, flavor?: string) {
@@ -125,15 +134,18 @@ function PhotoCarousel({ photos, alt }: { photos: string[]; alt: string }) {
 function ProductCard({
   product,
   photos,
+  audience,
   onAdd,
 }: {
   product: NatalProduct;
   photos: string[];
+  audience: NatalAudience;
   onAdd: (line: Omit<OrderLine, "key">) => void;
 }) {
   const [variantIndex, setVariantIndex] = useState(0);
   const [flavor, setFlavor] = useState(product.flavors?.[0] ?? "");
-  const [qty, setQty] = useState(product.group === "lembrancas" ? 10 : 1);
+  // Empresa costuma levar lembrancinha para a equipe toda; o cliente final, uma a uma.
+  const [qty, setQty] = useState(audience === "empresa" && product.group === "lembrancas" ? 10 : 1);
   const [added, setAdded] = useState(false);
 
   const variant = product.variants[variantIndex];
@@ -169,7 +181,7 @@ function ProductCard({
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         <h3 className="font-display text-xl text-ink">{product.name}</h3>
-        <p className="text-sm text-graphite leading-relaxed">{product.description}</p>
+        <p className="text-sm text-graphite leading-relaxed">{natalDescription(product, audience)}</p>
 
         {hasVariants && (
           <ul className="text-sm text-ink flex flex-col gap-1">
@@ -268,13 +280,19 @@ export function NatalCatalog({
   whatsappNumber,
   photos,
   gallery,
+  audience = "empresa",
 }: {
   whatsappNumber: string;
   /** Fotos trocadas no /admin, por id de produto. */
   photos: Record<string, string>;
   /** Fotos extras do carrossel, por id de produto. */
   gallery: Record<string, string[]>;
+  /** "empresa" = /natal-corporativo; "cliente" = /natal (cliente final). */
+  audience?: NatalAudience;
 }) {
+  const isCompany = audience === "empresa";
+  const products = natalProductsFor(audience);
+  const groups = NATAL_GROUPS.filter((g) => products.some((p) => p.group === g.value));
   const [lines, setLines] = useState<OrderLine[]>([]);
   const [company, setCompany] = useState("");
   const [contact, setContact] = useState("");
@@ -316,11 +334,13 @@ export function NatalCatalog({
 
   const message = useMemo(() => {
     const parts: string[] = [
-      "Olá, Bubri! Vim pela página de Natal Corporativo e gostaria de receber uma proposta.",
+      isCompany
+        ? "Olá, Bubri! Vim pela página de Natal Corporativo e gostaria de receber uma proposta."
+        : "Olá, Bubri! Vim pela página de Natal e quero fazer um pedido.",
       "",
     ];
-    if (company.trim()) parts.push(`*Empresa:* ${company.trim()}`);
-    if (contact.trim()) parts.push(`*Contato:* ${contact.trim()}`);
+    if (isCompany && company.trim()) parts.push(`*Empresa:* ${company.trim()}`);
+    if (contact.trim()) parts.push(`*${isCompany ? "Contato" : "Nome"}:* ${contact.trim()}`);
     if (lines.length > 0) {
       parts.push("", "*Itens de interesse:*");
       for (const l of lines) {
@@ -336,15 +356,17 @@ export function NatalCatalog({
       parts.push("", "Ainda não escolhi os produtos — quero ajuda para montar o pedido.");
     }
     parts.push("");
-    if (date) parts.push(`*Data de entrega desejada:* ${formatDate(date)}`);
+    const isPickup = delivery === "retirada";
+    if (date) parts.push(`*Data de ${isPickup ? "retirada" : "entrega"} desejada:* ${formatDate(date)}`);
+    const needsPlace = delivery === "outro_estado" || (!isCompany && delivery === "sp");
     const deliveryText =
-      delivery === "outro_estado" && city.trim()
+      needsPlace && city.trim()
         ? `${DELIVERY_LABELS[delivery]} — ${city.trim()}`
         : DELIVERY_LABELS[delivery];
-    parts.push(`*Entrega:* ${deliveryText}`);
+    parts.push(`*${isPickup ? "Retirada" : "Entrega"}:* ${deliveryText}`);
     if (notes.trim()) parts.push(`*Observações:* ${notes.trim()}`);
     return parts.join("\n");
-  }, [company, contact, lines, totalUnits, totalValue, date, delivery, city, notes]);
+  }, [isCompany, company, contact, lines, totalUnits, totalValue, date, delivery, city, notes]);
 
   const whatsappHref = buildWhatsAppLink(whatsappNumber, message);
   const today = new Date().toISOString().slice(0, 10);
@@ -352,18 +374,19 @@ export function NatalCatalog({
   return (
     <>
       <div id="colecao" className="mx-auto max-w-5xl px-6 w-full flex flex-col gap-14 scroll-mt-24">
-        {NATAL_GROUPS.map((group) => (
+        {groups.map((group) => (
           <section key={group.value} className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
               <h2 className="font-display text-3xl md:text-4xl text-ink">{group.title}</h2>
-              <p className="text-graphite">{group.subtitle}</p>
+              <p className="text-graphite">{isCompany ? group.subtitle : group.consumerSubtitle}</p>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
-              {NATAL_PRODUCTS.filter((p) => p.group === group.value).map((product) => (
+              {products.filter((p) => p.group === group.value).map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
                   photos={[photos[product.id] ?? product.photo, ...(gallery[product.id] ?? [])]}
+                  audience={audience}
                   onAdd={addLine}
                 />
               ))}
@@ -378,10 +401,13 @@ export function NatalCatalog({
             <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#e2c892]">
               Confirme as opções
             </span>
-            <h2 className="font-display text-3xl md:text-4xl text-[#f3dfb4]">Monte o pedido da sua empresa</h2>
+            <h2 className="font-display text-3xl md:text-4xl text-[#f3dfb4]">
+              {isCompany ? "Monte o pedido da sua empresa" : "Monte o seu pedido de Natal"}
+            </h2>
             <p className="text-white/85 max-w-prose">
-              Escolha os presentes acima, preencha os dados e envie direto pelo WhatsApp. A Bubri
-              responde com a proposta final: valores, prazo e prévia da personalização com a sua marca.
+              {isCompany
+                ? "Escolha os presentes acima, preencha os dados e envie direto pelo WhatsApp. A Bubri responde com a proposta final: valores, prazo e prévia da personalização com a sua marca."
+                : "Escolha os doces acima, preencha os dados e envie direto pelo WhatsApp. A Bubri confirma a disponibilidade, a data e a taxa de entrega."}
             </p>
           </div>
 
@@ -454,13 +480,15 @@ export function NatalCatalog({
                       </span>
                     </div>
                     <p className="text-xs text-white/65">
-                      Valor estimado pelos preços do catálogo, sem frete. O valor final é confirmado
-                      na proposta.
+                      {isCompany
+                        ? "Valor estimado pelos preços do catálogo, sem frete. O valor final é confirmado na proposta."
+                        : "Valor pelos preços do catálogo, sem a taxa de entrega. A Bubri confirma o total no WhatsApp."}
                     </p>
                   </li>
                 </ul>
               )}
 
+              {isCompany && (
               <div
                 className={`rounded-2xl p-4 text-sm ${
                   hasSpecialCondition
@@ -482,6 +510,7 @@ export function NatalCatalog({
                   </>
                 )}
               </div>
+              )}
             </div>
 
             {/* Dados */}
@@ -491,7 +520,7 @@ export function NatalCatalog({
                 e.preventDefault();
                 // Pedido enviado para o WhatsApp: é a conversão que os anúncios vão otimizar.
                 trackPixel("Lead", {
-                  content_name: "Natal Corporativo",
+                  content_name: isCompany ? "Natal Corporativo" : "Natal",
                   num_items: totalUnits,
                   value: totalValue,
                   currency: "BRL",
@@ -499,29 +528,33 @@ export function NatalCatalog({
                 window.open(whatsappHref, "_blank", "noopener,noreferrer");
               }}
             >
-              <h3 className="font-display text-xl text-[#f3dfb4]">Dados da empresa</h3>
-              <label className="flex flex-col gap-1 text-sm">
-                Empresa
-                <input
-                  required
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Nome da empresa"
-                  className="rounded-lg bg-white px-3 py-2.5 text-[#3c2815] placeholder:text-[#7c6549]/70"
-                />
-              </label>
+              <h3 className="font-display text-xl text-[#f3dfb4]">
+                {isCompany ? "Dados da empresa" : "Seus dados"}
+              </h3>
+              {isCompany && (
+                <label className="flex flex-col gap-1 text-sm">
+                  Empresa
+                  <input
+                    required
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    placeholder="Nome da empresa"
+                    className="rounded-lg bg-white px-3 py-2.5 text-[#3c2815] placeholder:text-[#7c6549]/70"
+                  />
+                </label>
+              )}
               <label className="flex flex-col gap-1 text-sm">
                 Seu nome
                 <input
                   required
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
-                  placeholder="Quem vai receber a proposta"
+                  placeholder={isCompany ? "Quem vai receber a proposta" : "Como podemos te chamar?"}
                   className="rounded-lg bg-white px-3 py-2.5 text-[#3c2815] placeholder:text-[#7c6549]/70"
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm">
-                Data de entrega desejada
+                {delivery === "retirada" ? "Data de retirada desejada" : "Data de entrega desejada"}
                 <input
                   type="date"
                   min={today}
@@ -537,13 +570,24 @@ export function NatalCatalog({
                   onChange={(e) => setDelivery(e.target.value as DeliveryOption)}
                   className="rounded-lg bg-white px-3 py-2.5 text-[#3c2815]"
                 >
-                  {(Object.keys(DELIVERY_LABELS) as DeliveryOption[]).map((k) => (
+                  {DELIVERY_OPTIONS[audience].map((k) => (
                     <option key={k} value={k}>
                       {DELIVERY_LABELS[k]}
                     </option>
                   ))}
                 </select>
               </label>
+              {!isCompany && delivery === "sp" && (
+                <label className="flex flex-col gap-1 text-sm">
+                  Bairro ou CEP (para calcular a taxa)
+                  <input
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="Ex.: Moema ou 04077-000"
+                    className="rounded-lg bg-white px-3 py-2.5 text-[#3c2815] placeholder:text-[#7c6549]/70"
+                  />
+                </label>
+              )}
               {delivery === "outro_estado" && (
                 <label className="flex flex-col gap-1 text-sm">
                   Cidade / estado
@@ -561,7 +605,11 @@ export function NatalCatalog({
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ex.: precisa de nota fiscal, cores da marca, entrega em mais de um endereço…"
+                  placeholder={
+                    isCompany
+                      ? "Ex.: precisa de nota fiscal, cores da marca, entrega em mais de um endereço…"
+                      : "Ex.: nomes para a tag De-Para, horário preferido, é presente surpresa…"
+                  }
                   className="rounded-lg bg-white px-3 py-2.5 text-[#3c2815] placeholder:text-[#7c6549]/70"
                 />
               </label>
@@ -572,7 +620,9 @@ export function NatalCatalog({
                 Enviar pedido pelo WhatsApp
               </button>
               <p className="text-xs text-white/65">
-                A logo da empresa pode ser enviada depois, na mesma conversa.
+                {isCompany
+                  ? "A logo da empresa pode ser enviada depois, na mesma conversa."
+                  : "Dúvidas sobre sabores ou datas? É só perguntar na mesma conversa."}
               </p>
             </form>
           </div>

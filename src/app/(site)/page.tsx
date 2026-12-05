@@ -151,25 +151,31 @@ export default async function HomePage() {
               <PillarCard pillar={pillar} />
             </Reveal>
           ))}
-          {/* Natal Corporativo fica no código (natal.ts), não na tabela de pilares. */}
+          {/* Natal fica no código (natal.ts), não na tabela de pilares. Um card
+              com as duas portas: cliente final (/natal) e empresa. */}
           <Reveal delayMs={pillars.length * 90}>
-            <Link
-              href="/natal-corporativo"
-              className="group bg-paper-raised rounded-2xl flex flex-col gap-3 p-4 border-2 border-line-soft transition-all hover:-translate-y-1 hover:shadow-lg hover:border-gold"
-            >
-              <PhotoOrPlaceholder
-                src={natalCover}
-                alt={`Natal Corporativo ${NATAL_YEAR}`}
-                className="aspect-square w-full rounded-xl"
-              />
-              <p className="font-display text-lg">Natal Corporativo</p>
+            <div className="bg-paper-raised rounded-2xl flex flex-col gap-3 p-4 border-2 border-line-soft transition-all hover:-translate-y-1 hover:shadow-lg hover:border-gold">
+              <Link href="/natal" tabIndex={-1} aria-hidden="true">
+                <PhotoOrPlaceholder
+                  src={natalCover}
+                  alt={`Natal ${NATAL_YEAR}`}
+                  className="aspect-square w-full rounded-xl"
+                />
+              </Link>
+              <p className="font-display text-lg">Natal {NATAL_YEAR}</p>
               <p className="text-sm text-graphite leading-relaxed">
-                Presentes personalizados com a marca da sua empresa para clientes e equipe.
+                Presentes, lembrancinhas e sobremesas para a ceia. Também personalizados para
+                empresas.
               </p>
-              <span className="mt-1 text-sm font-bold text-accent-ink group-hover:underline">
-                Ver coleção de Natal →
+              <span className="mt-1 flex flex-col gap-1 text-sm font-bold text-accent-ink">
+                <Link href="/natal" className="hover:underline">
+                  Para você e sua família →
+                </Link>
+                <Link href="/natal-corporativo" className="hover:underline">
+                  Para empresas →
+                </Link>
               </span>
-            </Link>
+            </div>
           </Reveal>
         </div>
       </Reveal>
