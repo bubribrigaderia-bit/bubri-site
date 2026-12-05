@@ -88,7 +88,7 @@ export const NATAL_PRODUCTS: NatalProduct[] = [
     id: "caixa-noel",
     name: "Caixa Noel",
     description:
-      "Biscoitos amanteigados com carimbos natalinos, chocolate meio amargo com mix de castanhas e chocolate branco com pistache. Um presente feito para ser aberto e dividido, ideal para equipes, clientes e parceiros.",
+      "Biscoitos amanteigados com carimbos natalinos, chocolate ao leite com mix de castanhas e chocolate branco com pistache. Um presente feito para ser aberto e dividido, ideal para equipes, clientes e parceiros.",
     consumerDescription:
       "Biscoitos amanteigados carimbados à mão, chocolate ao leite com mix de castanhas e chocolate branco com pistache. Uma edição de Natal pensada para dividir.",
     photo: "/natal/caixa-noel.jpg",
