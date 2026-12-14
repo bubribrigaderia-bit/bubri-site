@@ -90,7 +90,7 @@ export function NatalAnuncio() {
           </ul>
 
           <div
-            className="-mx-6 md:-mx-10 flex gap-3 overflow-x-auto px-6 md:px-10 pb-2 snap-x snap-mandatory [scrollbar-width:thin]"
+            className="-mx-6 md:-mx-10 flex gap-3 overflow-x-auto px-6 md:px-10 pb-2 snap-x snap-mandatory [scrollbar-width:none]"
             aria-label="Fotos da coleção de Natal"
           >
             {GALERIA.map((g) => (
