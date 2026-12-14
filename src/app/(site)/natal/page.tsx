@@ -13,6 +13,7 @@ import {
   NATAL_YEAR,
 } from "@/lib/data/natal";
 import { NatalCatalog } from "@/components/site/NatalCatalog";
+import { NatalAnuncio } from "@/components/site/NatalAnuncio";
 import { Reveal } from "@/components/site/Reveal";
 import { JsonLd } from "@/components/site/JsonLd";
 import { buildWhatsAppLink, formatPhoneForDisplay } from "@/lib/whatsapp";
@@ -105,6 +106,9 @@ export default async function NatalPage() {
           <path fill="currentColor" d={WAVE_PATH} />
         </svg>
       </section>
+
+      {/* Anúncio: destaques com as fotos do ensaio de Natal */}
+      <NatalAnuncio />
 
       {/* Sobre */}
       <Reveal className="mx-auto max-w-5xl px-6 w-full">
